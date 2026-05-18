@@ -10,6 +10,7 @@ import {
 
 import appCss from "../styles.css?url";
 import { BottomNav } from "@/components/BottomNav";
+import { WelcomeBanner } from "@/components/WelcomeBanner";
 
 function NotFoundComponent() {
   return (
@@ -116,6 +117,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <BottomNav />
+        <WelcomeBanner />
       </div>
     </QueryClientProvider>
   );
