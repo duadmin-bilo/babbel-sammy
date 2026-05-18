@@ -1,24 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Play } from "lucide-react";
 import { useDB, type Profile } from "@/lib/db";
 import { speak, useVoices } from "@/lib/tts";
 
-export const Route = createFileRoute("/settings")({
-  component: SettingsPage,
-  head: () => ({
-    meta: [
-      { title: "Einstellungen – Sammys App" },
-      { name: "description", content: "Stimme, Geschwindigkeit, Tonlage und Verhalten anpassen." },
-    ],
-  }),
-});
-
-function SettingsPage() {
+export default function SettingsPage() {
   const { data, update } = useDB();
   const voices = useVoices();
 
-  // Apply theme
   useEffect(() => {
     if (!data) return;
     const root = document.documentElement;
@@ -35,7 +23,6 @@ function SettingsPage() {
   const updateProfile = (patch: Partial<Profile>) =>
     update((db) => ({ ...db, profiles: db.profiles.map((p) => (p.id === profile.id ? { ...p, ...patch } : p)) }));
 
-  // Languages from available voices
   const languages = Array.from(new Set(voices.map((v) => v.lang))).sort();
   const filteredVoices = voices.filter((v) => v.lang === profile.lang);
 
@@ -83,24 +70,9 @@ function SettingsPage() {
             )}
           </label>
 
-          <Slider
-            label="Geschwindigkeit"
-            value={profile.rate}
-            min={0.5} max={2} step={0.05}
-            onChange={(v) => updateProfile({ rate: v })}
-          />
-          <Slider
-            label="Tonlage"
-            value={profile.pitch}
-            min={0} max={2} step={0.05}
-            onChange={(v) => updateProfile({ pitch: v })}
-          />
-          <Slider
-            label="Lautstärke"
-            value={profile.volume}
-            min={0} max={1} step={0.05}
-            onChange={(v) => updateProfile({ volume: v })}
-          />
+          <Slider label="Geschwindigkeit" value={profile.rate} min={0.5} max={2} step={0.05} onChange={(v) => updateProfile({ rate: v })} />
+          <Slider label="Tonlage" value={profile.pitch} min={0} max={2} step={0.05} onChange={(v) => updateProfile({ pitch: v })} />
+          <Slider label="Lautstärke" value={profile.volume} min={0} max={1} step={0.05} onChange={(v) => updateProfile({ volume: v })} />
 
           <button
             onClick={() => speak("Hallo, so klinge ich.", profile)}

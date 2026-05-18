@@ -1,19 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
 import { useDB, newId, type Category, type Template } from "@/lib/db";
 
-export const Route = createFileRoute("/templates")({
-  component: TemplatesPage,
-  head: () => ({
-    meta: [
-      { title: "Templates – Sammys App" },
-      { name: "description", content: "Verwalte Kategorien und Textbausteine für den schnellen Zugriff." },
-    ],
-  }),
-});
-
-function TemplatesPage() {
+export default function TemplatesPage() {
   const { data, update } = useDB();
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [editingCat, setEditingCat] = useState<Category | null>(null);

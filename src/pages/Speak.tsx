@@ -1,20 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { Play, Square, Trash2, Volume2 } from "lucide-react";
 import { useDB } from "@/lib/db";
 import { speak, stopSpeaking, useSpeaking } from "@/lib/tts";
 
-export const Route = createFileRoute("/")({
-  component: SpeakPage,
-  head: () => ({
-    meta: [
-      { title: "Sprechen – Sammys App" },
-      { name: "description", content: "Tippe Text ein und lass ihn vorlesen, oder wähle einen Template-Baustein." },
-    ],
-  }),
-});
-
-function SpeakPage() {
+export default function SpeakPage() {
   const { data, update } = useDB();
   const [text, setText] = useState("");
   const [activeCat, setActiveCat] = useState<string | null>(null);

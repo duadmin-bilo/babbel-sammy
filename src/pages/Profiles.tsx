@@ -1,19 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Check, Copy, CircleUserRound } from "lucide-react";
 import { useDB, newId, type Profile } from "@/lib/db";
 
-export const Route = createFileRoute("/profiles")({
-  component: ProfilesPage,
-  head: () => ({
-    meta: [
-      { title: "Profile – Sammys App" },
-      { name: "description", content: "Verschiedene Profile mit eigenen Templates und Sprachausgabe-Einstellungen." },
-    ],
-  }),
-});
-
-function ProfilesPage() {
+export default function ProfilesPage() {
   const { data, update } = useDB();
   const [editing, setEditing] = useState<Profile | null>(null);
   const [newName, setNewName] = useState("");
