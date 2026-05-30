@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Plus, Pencil, Trash2, X, Check } from "lucide-react";
 import { useDB, newId, type Category, type Template } from "@/lib/db";
+import AudioRecorder from "@/components/AudioRecorder";
 
 export default function TemplatesPage() {
   const { data, update } = useDB();
