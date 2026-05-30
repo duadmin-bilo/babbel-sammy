@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Play, Square, Trash2, Volume2 } from "lucide-react";
+import { Play, Square, Trash2, Volume2, Mic } from "lucide-react";
 import { useDB } from "@/lib/db";
 import { speak, stopSpeaking, useSpeaking } from "@/lib/tts";
 
