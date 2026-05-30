@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Play, Square, Trash2, Volume2 } from "lucide-react";
+import { Play, Square, Trash2, Volume2, Mic } from "lucide-react";
 import { useDB } from "@/lib/db";
 import { speak, stopSpeaking, useSpeaking } from "@/lib/tts";
 
@@ -30,7 +30,17 @@ export default function SpeakPage() {
     taRef.current?.focus();
   };
 
-  const onTemplateTap = (tpl: { text: string }) => {
+  const playAudio = (src: string) => {
+    stopSpeaking();
+    const a = new Audio(src);
+    a.play().catch((e) => console.error(e));
+  };
+
+  const onTemplateTap = (tpl: { text: string; kind?: "text" | "audio"; audio?: string }) => {
+    if (tpl.kind === "audio" && tpl.audio) {
+      playAudio(tpl.audio);
+      return;
+    }
     if (data.settings.templateTapBehavior === "speak") {
       speak(tpl.text, profile);
     } else {
@@ -127,10 +137,12 @@ export default function SpeakPage() {
                 className="group flex flex-col items-start gap-1 rounded-2xl bg-secondary-container p-4 text-left text-on-secondary-container transition-transform active:scale-95"
               >
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <Volume2 className="h-4 w-4 opacity-70" />
+                  {t.kind === "audio" ? <Mic className="h-4 w-4 opacity-70" /> : <Volume2 className="h-4 w-4 opacity-70" />}
                   {t.title}
                 </span>
-                <span className="line-clamp-2 text-xs opacity-80">{t.text}</span>
+                <span className="line-clamp-2 text-xs opacity-80">
+                  {t.kind === "audio" ? "Audio-Aufnahme" : t.text}
+                </span>
               </button>
             ))}
             {templates.length === 0 && (

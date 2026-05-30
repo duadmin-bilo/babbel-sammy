@@ -29,6 +29,9 @@ export type Template = {
   title: string;
   text: string;
   order: number;
+  kind?: "text" | "audio";
+  audio?: string; // data URL (base64)
+  mimeType?: string;
 };
 
 export type Settings = {
