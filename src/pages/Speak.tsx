@@ -30,7 +30,17 @@ export default function SpeakPage() {
     taRef.current?.focus();
   };
 
-  const onTemplateTap = (tpl: { text: string }) => {
+  const playAudio = (src: string) => {
+    stopSpeaking();
+    const a = new Audio(src);
+    a.play().catch((e) => console.error(e));
+  };
+
+  const onTemplateTap = (tpl: { text: string; kind?: "text" | "audio"; audio?: string }) => {
+    if (tpl.kind === "audio" && tpl.audio) {
+      playAudio(tpl.audio);
+      return;
+    }
     if (data.settings.templateTapBehavior === "speak") {
       speak(tpl.text, profile);
     } else {
