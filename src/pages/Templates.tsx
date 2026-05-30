@@ -147,19 +147,43 @@ export default function TemplatesPage() {
         {templates.map((t) =>
           editingTpl?.id === t.id ? (
             <div key={t.id} className="rounded-2xl bg-secondary-container p-3">
+              <div className="mb-2 flex gap-1 rounded-full bg-background p-1 text-xs">
+                <button
+                  onClick={() => setEditingTpl({ ...editingTpl, kind: "text", audio: undefined, mimeType: undefined })}
+                  className={`flex-1 rounded-full px-3 py-1.5 font-medium ${(editingTpl.kind ?? "text") === "text" ? "bg-primary text-primary-foreground" : "text-on-surface-variant"}`}
+                >
+                  Text
+                </button>
+                <button
+                  onClick={() => setEditingTpl({ ...editingTpl, kind: "audio" })}
+                  className={`flex-1 rounded-full px-3 py-1.5 font-medium ${editingTpl.kind === "audio" ? "bg-primary text-primary-foreground" : "text-on-surface-variant"}`}
+                >
+                  Audio
+                </button>
+              </div>
               <input
                 value={editingTpl.title}
                 onChange={(e) => setEditingTpl({ ...editingTpl, title: e.target.value })}
                 placeholder="Titel"
                 className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium"
               />
-              <textarea
-                value={editingTpl.text}
-                onChange={(e) => setEditingTpl({ ...editingTpl, text: e.target.value })}
-                placeholder="Text, der vorgelesen wird"
-                rows={3}
-                className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-              />
+              {editingTpl.kind === "audio" ? (
+                <div className="mt-2">
+                  <AudioRecorder
+                    value={editingTpl.audio}
+                    mimeType={editingTpl.mimeType}
+                    onChange={(audio, mimeType) => setEditingTpl({ ...editingTpl, audio, mimeType })}
+                  />
+                </div>
+              ) : (
+                <textarea
+                  value={editingTpl.text}
+                  onChange={(e) => setEditingTpl({ ...editingTpl, text: e.target.value })}
+                  placeholder="Text, der vorgelesen wird"
+                  rows={3}
+                  className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                />
+              )}
               <div className="mt-2 flex justify-end gap-2">
                 <button onClick={() => setEditingTpl(null)} className="rounded-full px-3 py-1.5 text-sm text-on-surface-variant">Abbrechen</button>
                 <button onClick={() => saveTemplate(editingTpl)} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
@@ -171,8 +195,13 @@ export default function TemplatesPage() {
             <div key={t.id} className="flex items-start justify-between gap-3 rounded-2xl bg-card p-4 shadow-sm">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{t.title}</p>
-                <p className="line-clamp-2 text-sm text-muted-foreground">{t.text}</p>
+                {t.kind === "audio" ? (
+                  <p className="text-sm text-muted-foreground">🎤 Audio-Aufnahme</p>
+                ) : (
+                  <p className="line-clamp-2 text-sm text-muted-foreground">{t.text}</p>
+                )}
               </div>
+
               <div className="flex shrink-0 gap-1">
                 <button onClick={() => setEditingTpl(t)} className="rounded-full p-2 text-on-surface-variant hover:bg-muted" aria-label="Bearbeiten">
                   <Pencil className="h-4 w-4" />
