@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sammys App</string>
+    <string name="title_activity_main">Sammys App</string>
+    <string name="package_name">de.sammysapp.sprich</string>
+    <string name="custom_url_scheme">de.sammysapp.sprich</string>
+</resources>
