@@ -26,13 +26,11 @@ pages:
   script:
     - bun install --frozen-lockfile
     - bun run build
-    # Copy web assets into Android project
-    - npx cap copy android
-    # Build debug APK
+    - node node_modules/@capacitor/cli/bin/capacitor sync android
     - chmod +x android/gradlew
     - cd android && ./gradlew assembleDebug
     # Prepare GitLab Pages artifacts (existing web deploy)
-    - cd ..
+    - cd $CI_PROJECT_DIR
     - rm -rf public
     - mv dist public
     - cp public/index.html public/404.html
