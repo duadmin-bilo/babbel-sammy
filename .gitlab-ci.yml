@@ -1,24 +1,45 @@
-# GitLab Pages deployment for a Vite SPA.
-# Pushes the built static files in `dist/` to GitLab Pages.
-# Works under https://<user>.gitlab.io/<project>/ thanks to base: "./" and HashRouter.
+image: eclipse-temurin:17-jdk
 
-image: oven/bun:1
+variables:
+  ANDROID_HOME: /opt/android-sdk
+  ANDROID_SDK_ROOT: /opt/android-sdk
 
 stages:
   - deploy
 
 pages:
   stage: deploy
+  before_script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -qq && apt-get install -y -qq wget unzip curl > /dev/null
+    # Android SDK command-line tools
+    - wget -q "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -O /tmp/cmdline-tools.zip
+    - mkdir -p $ANDROID_HOME/cmdline-tools
+    - unzip -q /tmp/cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
+    - mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+    - export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
+    - yes | sdkmanager --licenses > /dev/null 2>&1 || true
+    - sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" > /dev/null
+    # Bun
+    - curl -fsSL https://bun.sh/install | bash
+    - export PATH=$HOME/.bun/bin:$PATH
   script:
     - bun install --frozen-lockfile
     - bun run build
+    # Copy web assets into Android project
+    - npx cap copy android
+    # Build debug APK
+    - chmod +x android/gradlew
+    - cd android && ./gradlew assembleDebug
+    # Prepare GitLab Pages artifacts (existing web deploy)
+    - cd ..
     - rm -rf public
     - mv dist public
-    # SPA fallback: GitLab Pages serves 404.html for unknown paths.
-    # With HashRouter this is rarely needed, but it keeps deep-link refreshes safe.
     - cp public/index.html public/404.html
   artifacts:
     paths:
       - public
+      - android/app/build/outputs/apk/debug/app-debug.apk
+    expire_in: 1 week
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
