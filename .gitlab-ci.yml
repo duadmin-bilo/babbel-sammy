@@ -13,8 +13,8 @@ pages:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -qq && apt-get install -y -qq wget unzip curl > /dev/null
-    # Node 20 (Capacitor 8 requires >= 20; Debian repos are too old)
-    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash - > /dev/null
+    # Node 22 LTS (Capacitor CLI 8 requires >=22; Debian repos are too old)
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash - > /dev/null
     - apt-get install -y -qq nodejs > /dev/null
     # Pin Android SDK location for Gradle
     - echo "sdk.dir=$ANDROID_HOME" > android/local.properties
