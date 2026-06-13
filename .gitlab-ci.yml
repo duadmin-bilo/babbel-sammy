@@ -1,8 +1,9 @@
-image: eclipse-temurin:17-jdk
+image: eclipse-temurin:21-jdk
 
 variables:
   ANDROID_HOME: /opt/android-sdk
   ANDROID_SDK_ROOT: /opt/android-sdk
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 stages:
   - deploy
@@ -11,25 +12,28 @@ pages:
   stage: deploy
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -qq && apt-get install -y -qq wget unzip curl nodejs > /dev/null
+    - apt-get update -qq && apt-get install -y -qq wget unzip curl > /dev/null
+    # Node 20 (Capacitor 8 requires >= 20; Debian repos are too old)
+    - curl -fsSL https://deb.nodesource.com/setup_20.x | bash - > /dev/null
+    - apt-get install -y -qq nodejs > /dev/null
+    # Pin Android SDK location for Gradle
+    - echo "sdk.dir=$ANDROID_HOME" > android/local.properties
     # Android SDK command-line tools
-    - wget -q "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -O /tmp/cmdline-tools.zip
+    - wget -q "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip" -O /tmp/cmdline-tools.zip
     - mkdir -p $ANDROID_HOME/cmdline-tools
     - unzip -q /tmp/cmdline-tools.zip -d $ANDROID_HOME/cmdline-tools
     - mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
     - export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
     - yes | sdkmanager --licenses > /dev/null 2>&1 || true
-    - sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" > /dev/null
+    - sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
     # Bun
     - curl -fsSL https://bun.sh/install | bash
     - export PATH=$HOME/.bun/bin:$PATH
   script:
     - bun install --frozen-lockfile
     - bun run build
-    - node node_modules/@capacitor/cli/bin/capacitor sync android
-    - chmod +x android/gradlew
-    - cd android && ./gradlew assembleDebug
-    # Prepare GitLab Pages artifacts (existing web deploy)
+    - bunx cap sync android
+    - cd android && ./gradlew assembleDebug --no-daemon
     - cd $CI_PROJECT_DIR
     - rm -rf public
     - mv dist public
