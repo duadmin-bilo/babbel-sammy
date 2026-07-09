@@ -11,7 +11,8 @@ type BIPEvent = Event & {
 function detectPlatform() {
   if (typeof navigator === "undefined") return "other" as const;
   const ua = navigator.userAgent;
-  const isIOS = /iPad|iPhone|iPod/.test(ua) && !(window as any).MSStream;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream;
   const isAndroid = /Android/.test(ua);
   return isIOS ? "ios" : isAndroid ? "android" : "desktop";
 }
@@ -20,7 +21,7 @@ function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
     window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as any).standalone === true
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
   );
 }
 
@@ -69,8 +70,8 @@ export function WelcomeBanner() {
           <div className="flex-1">
             <h2 className="text-base font-semibold">Willkommen bei Sammys App</h2>
             <p className="mt-1 text-sm opacity-90">
-              Tippe Text ein und lass ihn vorlesen – mit gespeicherten Textbausteinen für
-              schnelle Antworten im Alltag. Funktioniert auch offline. Du Bastard. Und jetzt send nudes!
+              Tippe Text ein und lass ihn vorlesen – mit gespeicherten Textbausteinen für schnelle
+              Antworten im Alltag. Funktioniert auch offline. Du Bastard. Und jetzt send nudes!
             </p>
 
             <div className="mt-3 rounded-2xl bg-surface/60 p-3 text-sm">

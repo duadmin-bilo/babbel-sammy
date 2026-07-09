@@ -21,7 +21,10 @@ export default function SettingsPage() {
 
   const profile = data.profiles.find((p) => p.id === data.settings.activeProfileId)!;
   const updateProfile = (patch: Partial<Profile>) =>
-    update((db) => ({ ...db, profiles: db.profiles.map((p) => (p.id === profile.id ? { ...p, ...patch } : p)) }));
+    update((db) => ({
+      ...db,
+      profiles: db.profiles.map((p) => (p.id === profile.id ? { ...p, ...patch } : p)),
+    }));
 
   const languages = Array.from(new Set(voices.map((v) => v.lang))).sort();
   const filteredVoices = voices.filter((v) => v.lang === profile.lang);
@@ -48,7 +51,9 @@ export default function SettingsPage() {
             >
               {languages.length === 0 && <option value="de-DE">de-DE</option>}
               {languages.map((l) => (
-                <option key={l} value={l}>{l}</option>
+                <option key={l} value={l}>
+                  {l}
+                </option>
               ))}
             </select>
           </label>
@@ -62,7 +67,9 @@ export default function SettingsPage() {
             >
               <option value="">Standard</option>
               {filteredVoices.map((v) => (
-                <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name}
+                </option>
               ))}
             </select>
             {voices.length === 0 && (
@@ -70,9 +77,30 @@ export default function SettingsPage() {
             )}
           </label>
 
-          <Slider label="Geschwindigkeit" value={profile.rate} min={0.5} max={2} step={0.05} onChange={(v) => updateProfile({ rate: v })} />
-          <Slider label="Tonlage" value={profile.pitch} min={0} max={2} step={0.05} onChange={(v) => updateProfile({ pitch: v })} />
-          <Slider label="Lautstärke" value={profile.volume} min={0} max={1} step={0.05} onChange={(v) => updateProfile({ volume: v })} />
+          <Slider
+            label="Geschwindigkeit"
+            value={profile.rate}
+            min={0.5}
+            max={2}
+            step={0.05}
+            onChange={(v) => updateProfile({ rate: v })}
+          />
+          <Slider
+            label="Tonlage"
+            value={profile.pitch}
+            min={0}
+            max={2}
+            step={0.05}
+            onChange={(v) => updateProfile({ pitch: v })}
+          />
+          <Slider
+            label="Lautstärke"
+            value={profile.volume}
+            min={0}
+            max={1}
+            step={0.05}
+            onChange={(v) => updateProfile({ volume: v })}
+          />
 
           <button
             onClick={() => speak("Hallo, so klinge ich.", profile)}
@@ -90,7 +118,13 @@ export default function SettingsPage() {
           <select
             value={data.settings.templateTapBehavior}
             onChange={(e) =>
-              update((db) => ({ ...db, settings: { ...db.settings, templateTapBehavior: e.target.value as "speak" | "insert" } }))
+              update((db) => ({
+                ...db,
+                settings: {
+                  ...db.settings,
+                  templateTapBehavior: e.target.value as "speak" | "insert",
+                },
+              }))
             }
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2"
           >
@@ -107,7 +141,10 @@ export default function SettingsPage() {
           <select
             value={data.settings.theme}
             onChange={(e) =>
-              update((db) => ({ ...db, settings: { ...db.settings, theme: e.target.value as "light" | "dark" | "system" } }))
+              update((db) => ({
+                ...db,
+                settings: { ...db.settings, theme: e.target.value as "light" | "dark" | "system" },
+              }))
             }
             className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2"
           >
@@ -119,15 +156,28 @@ export default function SettingsPage() {
       </section>
 
       <p className="px-2 pb-4 text-center text-xs text-muted-foreground">
-        Alle Daten bleiben offline auf diesem Gerät. Die Qualität der Stimmen hängt vom Betriebssystem ab.
+        Alle Daten bleiben offline auf diesem Gerät. Die Qualität der Stimmen hängt vom
+        Betriebssystem ab.
       </p>
     </div>
   );
 }
 
 function Slider({
-  label, value, min, max, step, onChange,
-}: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (v: number) => void;
+}) {
   return (
     <label className="block">
       <div className="flex items-center justify-between text-sm">
@@ -136,7 +186,10 @@ function Slider({
       </div>
       <input
         type="range"
-        min={min} max={max} step={step} value={value}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         className="mt-1 w-full accent-primary"
       />

@@ -9,14 +9,27 @@ export default function ProfilesPage() {
 
   if (!data) return <div className="p-4">Lädt…</div>;
 
-  const setActive = (id: string) => update((db) => ({ ...db, settings: { ...db.settings, activeProfileId: id } }));
+  const setActive = (id: string) =>
+    update((db) => ({ ...db, settings: { ...db.settings, activeProfileId: id } }));
 
   const addProfile = () => {
     if (!newName.trim()) return;
     const id = newId();
     update((db) => ({
       ...db,
-      profiles: [...db.profiles, { id, name: newName.trim(), voiceURI: null, lang: "de-DE", rate: 1, pitch: 1, volume: 1, createdAt: Date.now() }],
+      profiles: [
+        ...db.profiles,
+        {
+          id,
+          name: newName.trim(),
+          voiceURI: null,
+          lang: "de-DE",
+          rate: 1,
+          pitch: 1,
+          volume: 1,
+          createdAt: Date.now(),
+        },
+      ],
     }));
     setNewName("");
   };
@@ -68,23 +81,48 @@ export default function ProfilesPage() {
     <div className="flex flex-col gap-4">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-        <p className="text-sm text-muted-foreground">Jedes Profil hat eigene Templates und Stimme.</p>
+        <p className="text-sm text-muted-foreground">
+          Jedes Profil hat eigene Templates und Stimme.
+        </p>
       </header>
 
       <div className="flex flex-col gap-2">
         {data.profiles.map((p) => {
           const active = p.id === data.settings.activeProfileId;
           return (
-            <div key={p.id} className={`flex items-center gap-3 rounded-2xl p-4 ${active ? "bg-primary-container text-on-primary-container" : "bg-card"}`}>
+            <div
+              key={p.id}
+              className={`flex items-center gap-3 rounded-2xl p-4 ${active ? "bg-primary-container text-on-primary-container" : "bg-card"}`}
+            >
               <CircleUserRound className="h-8 w-8 shrink-0 opacity-70" />
               <button onClick={() => setActive(p.id)} className="min-w-0 flex-1 text-left">
                 <p className="font-medium">{p.name}</p>
-                <p className="text-xs opacity-70">{active ? "Aktiv" : "Antippen, um zu aktivieren"}</p>
+                <p className="text-xs opacity-70">
+                  {active ? "Aktiv" : "Antippen, um zu aktivieren"}
+                </p>
               </button>
               <div className="flex gap-1">
-                <button onClick={() => setEditing(p)} className="rounded-full p-2 hover:bg-black/5" aria-label="Umbenennen"><Pencil className="h-4 w-4" /></button>
-                <button onClick={() => duplicate(p)} className="rounded-full p-2 hover:bg-black/5" aria-label="Duplizieren"><Copy className="h-4 w-4" /></button>
-                <button onClick={() => remove(p.id)} className="rounded-full p-2 text-destructive hover:bg-black/5" aria-label="Löschen"><Trash2 className="h-4 w-4" /></button>
+                <button
+                  onClick={() => setEditing(p)}
+                  className="rounded-full p-2 hover:bg-black/5"
+                  aria-label="Umbenennen"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => duplicate(p)}
+                  className="rounded-full p-2 hover:bg-black/5"
+                  aria-label="Duplizieren"
+                >
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => remove(p.id)}
+                  className="rounded-full p-2 text-destructive hover:bg-black/5"
+                  aria-label="Löschen"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             </div>
           );
@@ -101,8 +139,13 @@ export default function ProfilesPage() {
             className="mt-1 w-full rounded-full border border-border bg-background px-4 py-2 text-sm"
           />
           <div className="mt-3 flex justify-end gap-2">
-            <button onClick={() => setEditing(null)} className="rounded-full px-3 py-1.5 text-sm">Abbrechen</button>
-            <button onClick={() => save(editing)} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
+            <button onClick={() => setEditing(null)} className="rounded-full px-3 py-1.5 text-sm">
+              Abbrechen
+            </button>
+            <button
+              onClick={() => save(editing)}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground"
+            >
               <Check className="h-4 w-4" /> Speichern
             </button>
           </div>
@@ -119,7 +162,10 @@ export default function ProfilesPage() {
             placeholder="z. B. Arbeit, Familie…"
             className="flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm"
           />
-          <button onClick={addProfile} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <button
+            onClick={addProfile}
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
             <Plus className="h-4 w-4" /> Anlegen
           </button>
         </div>

@@ -124,18 +124,26 @@
     border-color: var(--color-border);
   }
 
-  html, body, #root {
+  html,
+  body,
+  #root {
     height: 100%;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Roboto", "Inter", system-ui, -apple-system, sans-serif;
+    font-family:
+      "Roboto",
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  button, [role="button"] {
+  button,
+  [role="button"] {
     touch-action: manipulation;
   }
 }

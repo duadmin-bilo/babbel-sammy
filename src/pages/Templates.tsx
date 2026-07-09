@@ -11,13 +11,23 @@ export default function TemplatesPage() {
   const [newCatName, setNewCatName] = useState("");
 
   const categories = useMemo(
-    () => (data ? data.categories.filter((c) => c.profileId === data.settings.activeProfileId).sort((a, b) => a.order - b.order) : []),
-    [data]
+    () =>
+      data
+        ? data.categories
+            .filter((c) => c.profileId === data.settings.activeProfileId)
+            .sort((a, b) => a.order - b.order)
+        : [],
+    [data],
   );
   const currentCatId = selectedCat ?? categories[0]?.id ?? null;
   const templates = useMemo(
-    () => (data && currentCatId ? data.templates.filter((t) => t.categoryId === currentCatId).sort((a, b) => a.order - b.order) : []),
-    [data, currentCatId]
+    () =>
+      data && currentCatId
+        ? data.templates
+            .filter((t) => t.categoryId === currentCatId)
+            .sort((a, b) => a.order - b.order)
+        : [],
+    [data, currentCatId],
   );
 
   if (!data) return <div className="p-4">Lädt…</div>;
@@ -27,9 +37,17 @@ export default function TemplatesPage() {
     const order = categories.length;
     update((db) => ({
       ...db,
-      categories: [...db.categories, {
-        id: newId(), profileId: db.settings.activeProfileId, name: newCatName.trim(), icon: "Folder", color: "#6750a4", order,
-      }],
+      categories: [
+        ...db.categories,
+        {
+          id: newId(),
+          profileId: db.settings.activeProfileId,
+          name: newCatName.trim(),
+          icon: "Folder",
+          color: "#6750a4",
+          order,
+        },
+      ],
     }));
     setNewCatName("");
   };
@@ -52,7 +70,13 @@ export default function TemplatesPage() {
   const addTemplate = () => {
     if (!currentCatId) return;
     const order = templates.length;
-    const tpl: Template = { id: newId(), categoryId: currentCatId, title: "Neuer Baustein", text: "", order };
+    const tpl: Template = {
+      id: newId(),
+      categoryId: currentCatId,
+      title: "Neuer Baustein",
+      text: "",
+      order,
+    };
     update((db) => ({ ...db, templates: [...db.templates, tpl] }));
     setEditingTpl(tpl);
   };
@@ -85,15 +109,25 @@ export default function TemplatesPage() {
                 <button
                   onClick={() => setSelectedCat(c.id)}
                   className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                    active ? "bg-primary text-primary-foreground" : "bg-surface text-foreground hover:bg-muted"
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-surface text-foreground hover:bg-muted"
                   }`}
                 >
                   {c.name}
                 </button>
-                <button onClick={() => setEditingCat(c)} className="rounded-full p-1.5 text-on-surface-variant hover:bg-muted" aria-label="Bearbeiten">
+                <button
+                  onClick={() => setEditingCat(c)}
+                  className="rounded-full p-1.5 text-on-surface-variant hover:bg-muted"
+                  aria-label="Bearbeiten"
+                >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
-                <button onClick={() => deleteCategory(c.id)} className="rounded-full p-1.5 text-destructive hover:bg-muted" aria-label="Löschen">
+                <button
+                  onClick={() => deleteCategory(c.id)}
+                  className="rounded-full p-1.5 text-destructive hover:bg-muted"
+                  aria-label="Löschen"
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -108,7 +142,10 @@ export default function TemplatesPage() {
             placeholder="Neue Kategorie…"
             className="flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
-          <button onClick={addCategory} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <button
+            onClick={addCategory}
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
             <Plus className="h-4 w-4" /> Hinzu
           </button>
         </div>
@@ -123,8 +160,16 @@ export default function TemplatesPage() {
             className="w-full rounded-full border border-border bg-background px-4 py-2 text-sm"
           />
           <div className="mt-2 flex justify-end gap-2">
-            <button onClick={() => setEditingCat(null)} className="rounded-full px-3 py-1.5 text-sm text-on-surface-variant"><X className="inline h-4 w-4" /></button>
-            <button onClick={() => saveCategory(editingCat)} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
+            <button
+              onClick={() => setEditingCat(null)}
+              className="rounded-full px-3 py-1.5 text-sm text-on-surface-variant"
+            >
+              <X className="inline h-4 w-4" />
+            </button>
+            <button
+              onClick={() => saveCategory(editingCat)}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground"
+            >
               <Check className="h-4 w-4" /> Speichern
             </button>
           </div>
@@ -134,7 +179,11 @@ export default function TemplatesPage() {
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-medium">Bausteine</h2>
-          <button onClick={addTemplate} disabled={!currentCatId} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40">
+          <button
+            onClick={addTemplate}
+            disabled={!currentCatId}
+            className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
+          >
             <Plus className="h-4 w-4" /> Neu
           </button>
         </div>
@@ -150,7 +199,14 @@ export default function TemplatesPage() {
             <div key={t.id} className="rounded-2xl bg-secondary-container p-3">
               <div className="mb-2 flex gap-1 rounded-full bg-background p-1 text-xs">
                 <button
-                  onClick={() => setEditingTpl({ ...editingTpl, kind: "text", audio: undefined, mimeType: undefined })}
+                  onClick={() =>
+                    setEditingTpl({
+                      ...editingTpl,
+                      kind: "text",
+                      audio: undefined,
+                      mimeType: undefined,
+                    })
+                  }
                   className={`flex-1 rounded-full px-3 py-1.5 font-medium ${(editingTpl.kind ?? "text") === "text" ? "bg-primary text-primary-foreground" : "text-on-surface-variant"}`}
                 >
                   Text
@@ -173,7 +229,9 @@ export default function TemplatesPage() {
                   <AudioRecorder
                     value={editingTpl.audio}
                     mimeType={editingTpl.mimeType}
-                    onChange={(audio, mimeType) => setEditingTpl({ ...editingTpl, audio, mimeType })}
+                    onChange={(audio, mimeType) =>
+                      setEditingTpl({ ...editingTpl, audio, mimeType })
+                    }
                   />
                 </div>
               ) : (
@@ -186,14 +244,25 @@ export default function TemplatesPage() {
                 />
               )}
               <div className="mt-2 flex justify-end gap-2">
-                <button onClick={() => setEditingTpl(null)} className="rounded-full px-3 py-1.5 text-sm text-on-surface-variant">Abbrechen</button>
-                <button onClick={() => saveTemplate(editingTpl)} className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">
+                <button
+                  onClick={() => setEditingTpl(null)}
+                  className="rounded-full px-3 py-1.5 text-sm text-on-surface-variant"
+                >
+                  Abbrechen
+                </button>
+                <button
+                  onClick={() => saveTemplate(editingTpl)}
+                  className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground"
+                >
                   <Check className="h-4 w-4" /> Speichern
                 </button>
               </div>
             </div>
           ) : (
-            <div key={t.id} className="flex items-start justify-between gap-3 rounded-2xl bg-card p-4 shadow-sm">
+            <div
+              key={t.id}
+              className="flex items-start justify-between gap-3 rounded-2xl bg-card p-4 shadow-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{t.title}</p>
                 {t.kind === "audio" ? (
@@ -204,15 +273,23 @@ export default function TemplatesPage() {
               </div>
 
               <div className="flex shrink-0 gap-1">
-                <button onClick={() => setEditingTpl(t)} className="rounded-full p-2 text-on-surface-variant hover:bg-muted" aria-label="Bearbeiten">
+                <button
+                  onClick={() => setEditingTpl(t)}
+                  className="rounded-full p-2 text-on-surface-variant hover:bg-muted"
+                  aria-label="Bearbeiten"
+                >
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button onClick={() => deleteTemplate(t.id)} className="rounded-full p-2 text-destructive hover:bg-muted" aria-label="Löschen">
+                <button
+                  onClick={() => deleteTemplate(t.id)}
+                  className="rounded-full p-2 text-destructive hover:bg-muted"
+                  aria-label="Löschen"
+                >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             </div>
-          )
+          ),
         )}
       </section>
     </div>

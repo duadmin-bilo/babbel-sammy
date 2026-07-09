@@ -41,3 +41,9 @@ android/app/src/main/assets/capacitor.config.json
 android/app/src/main/assets/capacitor.plugins.json
 android/app/src/main/res/xml/config.xml
 *.apk
+
+# Release signing secrets — never commit.
+android/keystore.properties
+android/*.jks
+android/*.keystore
+android/key.properties

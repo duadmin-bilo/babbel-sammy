@@ -3,16 +3,36 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "verify": "bun run lint && bun run typecheck && bun run format:check",
+    "clean": "rm -rf dist .vinxi .tanstack .output node_modules/.vite",
     "cap:sync": "npx cap sync android",
+    "cap:copy": "npx cap copy android",
     "cap:build": "bun run build && npx cap copy android",
-    "android:debug": "cd android && ./gradlew assembleDebug"
+    "cap:build:sync": "bun run build && npx cap sync android",
+    "android:clean": "cd android && ./gradlew clean",
+    "android:debug": "cd android && ./gradlew assembleDebug",
+    "android:install": "cd android && ./gradlew installDebug",
+    "android:apk:release": "cd android && ./gradlew assembleRelease",
+    "android:aab": "cd android && ./gradlew bundleRelease",
+    "android:aab:debug": "cd android && ./gradlew bundleDebug",
+    "android:bundle:assets": "cd android && ./gradlew bundleReleaseJsAndAssets",
+    "android:lint": "cd android && ./gradlew lint",
+    "release:dev": "bun run verify && bun run cap:build:sync && bun run android:debug",
+    "release:apk": "bun run verify && bun run cap:build:sync && bun run android:apk:release",
+    "release:aab": "bun run verify && bun run cap:build:sync && bun run android:aab"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.4",

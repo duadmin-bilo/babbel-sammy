@@ -12,13 +12,23 @@ export default function SpeakPage() {
 
   const profile = data?.profiles.find((p) => p.id === data.settings.activeProfileId);
   const categories = useMemo(
-    () => (data ? data.categories.filter((c) => c.profileId === data.settings.activeProfileId).sort((a, b) => a.order - b.order) : []),
-    [data]
+    () =>
+      data
+        ? data.categories
+            .filter((c) => c.profileId === data.settings.activeProfileId)
+            .sort((a, b) => a.order - b.order)
+        : [],
+    [data],
   );
   const currentCatId = activeCat ?? categories[0]?.id ?? null;
   const templates = useMemo(
-    () => (data && currentCatId ? data.templates.filter((t) => t.categoryId === currentCatId).sort((a, b) => a.order - b.order) : []),
-    [data, currentCatId]
+    () =>
+      data && currentCatId
+        ? data.templates
+            .filter((t) => t.categoryId === currentCatId)
+            .sort((a, b) => a.order - b.order)
+        : [],
+    [data, currentCatId],
   );
 
   if (!data || !profile) return <div className="p-4 text-muted-foreground">Lädt…</div>;
@@ -69,7 +79,9 @@ export default function SpeakPage() {
           className="rounded-full border border-border bg-surface-variant px-3 py-2 text-sm text-on-surface-variant"
         >
           {data.profiles.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
           ))}
         </select>
       </header>
@@ -137,7 +149,11 @@ export default function SpeakPage() {
                 className="group flex flex-col items-start gap-1 rounded-2xl bg-secondary-container p-4 text-left text-on-secondary-container transition-transform active:scale-95"
               >
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  {t.kind === "audio" ? <Mic className="h-4 w-4 opacity-70" /> : <Volume2 className="h-4 w-4 opacity-70" />}
+                  {t.kind === "audio" ? (
+                    <Mic className="h-4 w-4 opacity-70" />
+                  ) : (
+                    <Volume2 className="h-4 w-4 opacity-70" />
+                  )}
                   {t.title}
                 </span>
                 <span className="line-clamp-2 text-xs opacity-80">

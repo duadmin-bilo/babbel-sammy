@@ -3,12 +3,15 @@ apply plugin: 'com.android.application'
 android {
     namespace = "de.sammysapp.sprich"
     compileSdk = rootProject.ext.compileSdkVersion
+
+    def env = System.getenv()
+
     defaultConfig {
         applicationId "de.sammysapp.sprich"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode (env.VERSION_CODE ? env.VERSION_CODE.toInteger() : 1)
+        versionName (env.VERSION_NAME ?: "1.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +19,54 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    buildTypes {
+
+    signingConfigs {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Prefer CI / environment variables so secrets never land in the repo.
+            // Locally, fall back to android/keystore.properties (gitignored).
+            def keystorePropertiesFile = rootProject.file("keystore.properties")
+            def keystoreProperties = new Properties()
+            if (keystorePropertiesFile.exists()) {
+                keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+            }
+            def storeFilePath = env.KEYSTORE_PATH ?: keystoreProperties.getProperty("storeFile")
+            if (storeFilePath) {
+                storeFile rootProject.file(storeFilePath)
+                storePassword env.KEYSTORE_PASSWORD ?: keystoreProperties.getProperty("storePassword")
+                keyAlias env.KEY_ALIAS ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword env.KEY_PASSWORD ?: keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            debuggable true
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
         }
     }
 }

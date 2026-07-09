@@ -35,7 +35,10 @@ export function useVoices() {
   return voices;
 }
 
-export function speak(text: string, profile: Pick<Profile, "voiceURI" | "lang" | "rate" | "pitch" | "volume">) {
+export function speak(
+  text: string,
+  profile: Pick<Profile, "voiceURI" | "lang" | "rate" | "pitch" | "volume">,
+) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
   if (!text.trim()) return;
   const synth = window.speechSynthesis;

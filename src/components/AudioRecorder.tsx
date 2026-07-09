@@ -27,7 +27,10 @@ export default function AudioRecorder({ value, mimeType, onChange }: Props) {
 
   useEffect(() => {
     if (!recording) return;
-    const iv = setInterval(() => setElapsed(Math.floor((Date.now() - startedRef.current) / 1000)), 250);
+    const iv = setInterval(
+      () => setElapsed(Math.floor((Date.now() - startedRef.current) / 1000)),
+      250,
+    );
     return () => clearInterval(iv);
   }, [recording]);
 
@@ -69,20 +72,32 @@ export default function AudioRecorder({ value, mimeType, onChange }: Props) {
     <div className="flex flex-col gap-2 rounded-xl bg-background p-3">
       <div className="flex items-center gap-2">
         {recording ? (
-          <button onClick={stop} className="inline-flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground">
+          <button
+            onClick={stop}
+            className="inline-flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground"
+          >
             <Square className="h-4 w-4" /> Stopp ({elapsed}s)
           </button>
         ) : (
-          <button onClick={start} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <button
+            onClick={start}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
             <Mic className="h-4 w-4" /> {value ? "Neu aufnehmen" : "Aufnahme starten"}
           </button>
         )}
         {value && !recording && (
           <>
-            <button onClick={play} className="inline-flex items-center gap-1 rounded-full bg-surface-variant px-3 py-2 text-sm text-on-surface-variant">
+            <button
+              onClick={play}
+              className="inline-flex items-center gap-1 rounded-full bg-surface-variant px-3 py-2 text-sm text-on-surface-variant"
+            >
               <Play className="h-4 w-4" /> Anhören
             </button>
-            <button onClick={remove} className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-destructive">
+            <button
+              onClick={remove}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm text-destructive"
+            >
               <Trash2 className="h-4 w-4" /> Entfernen
             </button>
           </>
